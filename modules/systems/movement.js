@@ -19,13 +19,6 @@ export default class MovementSystem {
 
             pos.x += vel.vx * deltaTimeSeconds;
             pos.y += vel.vy * deltaTimeSeconds;
-
-            // Optional: Add screen bounds checks
-            const canvas = this.engine.systems.render.ctx.canvas;
-            if (pos.x < 0) { pos.x = 0; vel.vx *= -1; }
-            if (pos.x > canvas.width) { pos.x = canvas.width; vel.vx *= -1; }
-            if (pos.y < 0) { pos.y = 0; vel.vy *= -1; }
-            if (pos.y > canvas.height) { pos.y = canvas.height; vel.vy *= -1; }
         }
     }
 }
