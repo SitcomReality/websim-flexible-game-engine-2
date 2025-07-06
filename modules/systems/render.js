@@ -54,6 +54,9 @@ export default class RenderEngine {
         for (const id of entitiesToRender) {
             const pos = this.entityManager.getComponent(id, Position);
             const render = this.entityManager.getComponent(id, Renderable);
+
+            if (!render.visible) continue; // Skip rendering if not visible
+
             const text = this.entityManager.getComponent(id, Text);
             const building = this.entityManager.getComponent(id, Building); // Get building data
 

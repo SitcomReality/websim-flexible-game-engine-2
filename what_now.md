@@ -26,7 +26,7 @@ Below is an incremental plan to transform the engine template into a top-down ci
    - In the render system, draw each building as a rectangle with height-based shading.  
    - Reserve a `dayNight` parameter for future light/shadow effects.
 
-- [ ] **6. Resident Entity & AI Routine**  
+- [x] **6. Resident Entity & AI Routine**  
    - Create a `Resident` component and `ResidentSystem`.  
    - For each building, spawn `commentsCount` residents at its base location.  
    - Implement a simple routine: leave building, wander around within a radius, then return on a timer.  

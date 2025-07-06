@@ -2,6 +2,9 @@ import WebsimApiService from '/services/websimApiService.js';
 import Building from '/components/building.js';
 import Position from '/components/position.js';
 import Renderable from '/components/renderable.js';
+import Routine from '/components/routine.js';
+import Automated from '/components/automated.js';
+import Velocity from '/components/velocity.js';
 
 export default class CityBuilderSystem {
     constructor() {
@@ -40,7 +43,8 @@ export default class CityBuilderSystem {
             const gridX = i % this.gridSize;
             const gridY = Math.floor(i / this.gridSize);
 
-            this.createBuildingEntity(project, gridX, gridY);
+            const buildingId = this.createBuildingEntity(project, gridX, gridY);
+            this.spawnResidentsForBuilding(buildingId, project.commentsCount);
         }
         console.log(`City built with ${projects.length} buildings.`);
     }
@@ -67,12 +71,36 @@ export default class CityBuilderSystem {
         this.entityManager.addComponent(entityId, position);
         
         // 3. Renderable Component (Appearance)
-        // We will make the size proportional to its height for now.
-        // Step 5 will refine this with better visuals.
-        const size = 50; // Use a fixed base size for all buildings
+        const size = 50; 
         const renderable = new Renderable('#888899', size);
         renderable.width = size;
         renderable.height = size;
         this.entityManager.addComponent(entityId, renderable);
+        
+        return entityId;
+    }
+
+    spawnResidentsForBuilding(buildingId, residentCount) {
+        const buildingPos = this.entityManager.getComponent(buildingId, Position);
+        if (!buildingPos) return;
+
+        // Cap residents for performance
+        const count = Math.min(residentCount, 10);
+
+        for (let i = 0; i < count; i++) {
+            const residentId = this.entityManager.createEntity();
+
+            // Position (starts at building, will be updated by routine)
+            this.entityManager.addComponent(residentId, new Position(buildingPos.x, buildingPos.y));
+            // Velocity
+            this.entityManager.addComponent(residentId, new Velocity(0, 0));
+            // Renderable (initially invisible)
+            const renderable = new Renderable('#aaffff', 4);
+            renderable.visible = false;
+            this.entityManager.addComponent(residentId, renderable);
+            // AI Components
+            this.entityManager.addComponent(residentId, new Automated('idle'));
+            this.entityManager.addComponent(residentId, new Routine(buildingId));
+        }
     }
 }

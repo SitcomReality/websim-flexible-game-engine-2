@@ -6,5 +6,6 @@ export default class Renderable {
         this.sprite = sprite; // Key for the asset in AssetManager
         this.width = width || size * 2;   // Width for sprite drawing
         this.height = height || size * 2;  // Height for sprite drawing
+        this.visible = true; // New property to toggle rendering
     }
 }

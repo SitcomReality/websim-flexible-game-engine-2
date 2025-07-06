@@ -1,5 +1,6 @@
 import Automated from '/components/automated.js';
 import Velocity from '/components/velocity.js';
+import Routine from '/components/routine.js';
 
 export default class AutomationSystem {
     init(context) {
@@ -15,18 +16,18 @@ export default class AutomationSystem {
         for (const id of entities) {
             const automated = this.entityManager.getComponent(id, Automated);
             const vel = this.entityManager.getComponent(id, Velocity);
+            const routine = this.entityManager.getComponent(id, Routine);
 
             if (automated.logic === 'wander') {
-                this.wander(automated, vel);
+                this.wander(automated, vel, routine ? routine.speed : 75);
             }
         }
     }
 
-    wander(automated, vel) {
+    wander(automated, vel, speed) {
         // Add a small chance to change direction each frame
         if (Math.random() < 0.02) {
             const angle = Math.random() * 2 * Math.PI;
-            const speed = 50 + Math.random() * 50; // Random speed between 50 and 100
             vel.vx = Math.cos(angle) * speed;
             vel.vy = Math.sin(angle) * speed;
         }
