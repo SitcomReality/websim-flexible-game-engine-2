@@ -120,6 +120,27 @@ function main() {
     sceneManager.loadScene('/scenes/empty.json');
     
     engine.start();
+    engine.togglePause(); // Start the simulation in a paused state.
+
+    // --- UI and Engine Control Listeners ---
+    const playPauseButton = document.getElementById('play-pause-button');
+
+    // Handle button click to toggle pause
+    playPauseButton.addEventListener('click', () => {
+        engine.togglePause();
+    });
+
+    // Update button appearance based on engine state
+    engine.eventBus.on('engine:pauseToggled', ({ isRunning }) => {
+        if (isRunning) {
+            playPauseButton.classList.remove('paused');
+        } else {
+            playPauseButton.classList.add('paused');
+        }
+    });
+    
+    // Set initial state of the button
+    playPauseButton.classList.add('paused');
 
     // --- Event Listeners & Example UI ---
     const modalService = engine.systems.ui.modalService;

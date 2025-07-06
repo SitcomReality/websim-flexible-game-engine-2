@@ -65,6 +65,79 @@
     color: #ffc107;
 }
 
+/* --- Engine Controls --- */
+#engine-controls {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 20;
+    display: flex;
+    gap: 10px;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #444;
+}
+
+#play-pause-button {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(40, 40, 40, 0.8);
+    border: 1px solid #555;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s;
+    padding: 0;
+}
+
+#play-pause-button:hover {
+    background-color: rgba(60, 60, 60, 0.9);
+}
+
+/* Pause Icon (two vertical bars) - default state when running */
+#play-pause-button::before,
+#play-pause-button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    background-color: white;
+    transition: all 0.2s ease-in-out;
+}
+
+#play-pause-button::before {
+    width: 4px;
+    height: 16px;
+    left: 12px;
+    transform: translateY(-50%);
+}
+
+#play-pause-button::after {
+    width: 4px;
+    height: 16px;
+    left: 22px;
+    transform: translateY(-50%);
+}
+
+/* Play Icon (a triangle) - when paused */
+#play-pause-button.paused::before {
+    width: 0;
+    height: 0;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 16px solid white;
+    background-color: transparent;
+    left: 14px;
+    transform: translateY(-50%);
+}
+
+#play-pause-button.paused::after {
+   width: 0;
+   height: 0;
+   background-color: transparent;
+   border: none;
+}
+
 /* --- Settings Button --- */
 #settings-button {
     position: absolute;

@@ -1,8 +1,5 @@
 import Position from '/components/position.js';
 import Collidable from '/components/collidable.js';
-import Velocity from '/components/velocity.js';
-import Routine from '/components/routine.js';
-import Building from '/components/building.js';
 
 export default class CollisionSystem {
     init(context) {
@@ -33,26 +30,7 @@ export default class CollisionSystem {
                 if (this.areRectsColliding(pos1, col1, pos2, col2)) {
                     // Fire an event for other systems to react to.
                     this.engine.eventBus.emit('collision:detected', { entityId1: id1, entityId2: id2 });
-                    
-                    // Add basic collision response for residents hitting buildings
-                    this.handleBuildingCollision(id1, id2);
-                    this.handleBuildingCollision(id2, id1);
                 }
-            }
-        }
-    }
-
-    handleBuildingCollision(idA, idB) {
-        // Check if A is a resident and B is a building
-        const isAResident = this.entityManager.getComponent(idA, Routine);
-        const isBBuilding = this.entityManager.getComponent(idB, Building);
-
-        if (isAResident && isBBuilding) {
-            const velA = this.entityManager.getComponent(idA, Velocity);
-            if (velA) {
-                // Simple bounce-off logic. A proper pathfinding system would be better.
-                velA.vx *= -1;
-                velA.vy *= -1;
             }
         }
     }

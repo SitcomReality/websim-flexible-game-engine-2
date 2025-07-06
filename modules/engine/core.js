@@ -4,7 +4,7 @@ export class GameEngine {
     constructor() {
         this.isRunning = false;
         this.timeScales = [0.25, 0.5, 1, 2, 4];
-        this.currentTimeScale = 2; // Initial game speed set to 2x
+        this.currentTimeScales = 2; // Initial game speed set to 2x
         this.lastTime = 0;
         this.systems = {};
         this.fixedTimeStep = 1000 / 60;
@@ -52,6 +52,7 @@ export class GameEngine {
             this.lastTime = performance.now();
             requestAnimationFrame(this.tick.bind(this));
         }
+        this.eventBus.emit('engine:pauseToggled', { isRunning: this.isRunning });
     }
 
     changeTimeScale(direction) {
