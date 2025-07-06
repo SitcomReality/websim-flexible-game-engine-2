@@ -12,11 +12,11 @@ Below is an incremental plan to transform the engine template into a top-down ci
    - Map `WASD` (or arrow keys) to pan the camera smoothly.  
    - Hook camera transforms into the render pipeline: translate and scale the canvas context before drawing.
 
-- [ ] **3. Websim Metadata Integration**  
+- [x] **3. Websim Metadata Integration**  
    - Build a `WebsimApiService` to fetch the trending feed via `/api/v1/feed/trending`.  
    - Normalize each feed item into `{ projectId, likes, commentsCount, thumbnailUrl }`.
 
-- [ ] **4. Building Component & System**  
+- [x] **4. Building Component & System**  
    - Define a `Building` component with properties: `projectId`, `height`, `x, y` on a grid cell.  
    - After fetching metadata, lay out buildings on a 2D grid (e.g., 20×20 cells).  
    - Set `height = baseHeight + likes * heightFactor`.  

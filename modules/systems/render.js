@@ -1,6 +1,7 @@
 import Position from '/components/position.js';
 import Renderable from '/components/renderable.js';
 import Text from '/components/text.js';
+import Building from '/components/building.js';
 
 export default class RenderEngine {
     constructor(canvas) {
@@ -54,6 +55,7 @@ export default class RenderEngine {
             const pos = this.entityManager.getComponent(id, Position);
             const render = this.entityManager.getComponent(id, Renderable);
             const text = this.entityManager.getComponent(id, Text);
+            const building = this.entityManager.getComponent(id, Building); // Get building data
 
             if (render.sprite && this.assetManager) {
                 const img = this.assetManager.get(render.sprite);
@@ -64,6 +66,9 @@ export default class RenderEngine {
                     // Fallback if sprite is defined but not loaded/found
                     this.drawCircle(pos, 'magenta', 5); // Use a noticeable color for missing sprites
                 }
+            } else if (building) {
+                // Special drawing logic for buildings
+                this.drawBuilding(pos, render, building);
             } else {
                 // Original circle drawing logic
                 this.drawCircle(pos, render.color, render.size);
@@ -81,6 +86,12 @@ export default class RenderEngine {
         this.ctx.beginPath();
         this.ctx.arc(pos.x, pos.y, size, 0, Math.PI * 2);
         this.ctx.fill();
+    }
+    
+    drawBuilding(pos, render, building) {
+        // Simple rectangle for now. Step 5 will add shading.
+        this.ctx.fillStyle = render.color;
+        this.ctx.fillRect(pos.x - render.width / 2, pos.y - render.height / 2, render.width, render.height);
     }
     
     drawText(pos, textComponent) {

@@ -16,6 +16,7 @@ import InteractionSystem from '/systems/interaction.js';
 import PlayerHub from '/ui/components/playerHub.js';
 import AudioService from '/systems/audioService.js';
 import CameraSystem from '/systems/camera.js';
+import CityBuilderSystem from '/systems/cityBuilder.js';
 
 // Components
 import Position from '/components/position.js';
@@ -29,6 +30,7 @@ import Collidable from '/components/collidable.js';
 import Collectible from '/components/collectible.js';
 import Text from '/components/text.js';
 import Dialogue from '/components/dialogue.js';
+import Building from '/components/building.js';
 
 const canvas = document.getElementById('gameCanvas');
 let engine; // Declare engine in a scope accessible to resizeCanvas
@@ -63,6 +65,7 @@ function main() {
     const playerHub = new PlayerHub(document.getElementById('player-hub'));
     const audioService = new AudioService();
     const cameraSystem = new CameraSystem();
+    const cityBuilderSystem = new CityBuilderSystem();
 
     // Register core systems
     engine.registerSystem('input', input);
@@ -86,6 +89,7 @@ function main() {
     engine.registerSystem('movement', movementSystem);
     engine.registerSystem('collision', collisionSystem);
     engine.registerSystem('interaction', interactionSystem);
+    engine.registerSystem('cityBuilder', cityBuilderSystem);
     
     // Render system should be last to draw the final state
     engine.registerSystem('render', render);
@@ -105,6 +109,7 @@ function main() {
     saveLoadService.registerComponent('Collectible', Collectible);
     saveLoadService.registerComponent('Text', Text);
     saveLoadService.registerComponent('Dialogue', Dialogue);
+    saveLoadService.registerComponent('Building', Building);
 
     // --- Initial Scene Load ---
     sceneManager.loadScene('/scenes/empty.json');
