@@ -62,14 +62,28 @@ export default class CollisionSystem {
     }
     
     handleResidentBuildingCollision(idA, idB) {
-        const isAResident = this.entityManager.getComponent(idA, Routine) && this.entityManager.getComponent(idA, Velocity);
+        const isAResident = this.entityManager.getComponent(idA, Routine);
         const isBBuilding = this.entityManager.getComponent(idB, Building);
 
-        if (isAResident && isBBuilding) {
-            const residentVel = this.entityManager.getComponent(idA, Velocity);
-            // Simple bounce logic: reverse velocity
-            residentVel.vx *= -1;
-            residentVel.vy *= -1;
+        // Check if we have one resident and one building.
+        if (!isAResident || !isBBuilding) {
+            return;
+        }
+        
+        const residentId = idA;
+        const buildingId = idB;
+        const routine = isAResident; // already fetched
+        const velocity = this.entityManager.getComponent(residentId, Velocity);
+
+        if (!velocity) return;
+
+        // If the resident is returning home TO THIS BUILDING, fire an event.
+        if (routine.state === 'returning' && routine.homeBuildingId === buildingId) {
+            this.engine.eventBus.emit('resident:reachedHome', { residentId });
+        } else {
+            // Otherwise, it's a wandering resident or one hitting the wrong building. Bounce it.
+            velocity.vx *= -1;
+            velocity.vy *= -1;
         }
     }
 

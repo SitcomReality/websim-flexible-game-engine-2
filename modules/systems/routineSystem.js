@@ -8,6 +8,18 @@ export default class RoutineSystem {
     init(context) {
         this.engine = context.engine;
         this.entityManager = this.engine.systems.entityManager;
+        this.engine.eventBus.on('resident:reachedHome', this.handleResidentReachedHome.bind(this));
+    }
+
+    handleResidentReachedHome({ residentId }) {
+        const routine = this.entityManager.getComponent(residentId, Routine);
+        // Ensure the resident is still in the returning state to avoid race conditions.
+        if (routine && routine.state === 'returning') {
+            const automated = this.entityManager.getComponent(residentId, Automated);
+            const renderable = this.entityManager.getComponent(residentId, Renderable);
+            const velocity = this.entityManager.getComponent(residentId, Velocity);
+            this.goInsideBuilding(residentId, routine, automated, renderable, velocity);
+        }
     }
 
     update(delta) {
@@ -151,7 +163,7 @@ export default class RoutineSystem {
         const dy = homePos.y - position.y;
         const distance = Math.hypot(dx, dy);
 
-        if (distance < 5) {
+        if (distance < 10) { // Increased radius; this is now a fallback.
             // Arrived at building
             this.goInsideBuilding(id, routine, this.entityManager.getComponent(id, Automated), this.entityManager.getComponent(id, Renderable), velocity);
         } else {
