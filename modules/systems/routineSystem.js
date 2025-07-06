@@ -3,6 +3,7 @@ import Position from '/components/position.js';
 import Velocity from '/components/velocity.js';
 import Automated from '/components/automated.js';
 import Renderable from '/components/renderable.js';
+import Collidable from '/components/collidable.js';
 
 export default class RoutineSystem {
     init(context) {
@@ -117,15 +118,33 @@ export default class RoutineSystem {
     }
 
     startWandering(id, routine, automated, renderable, position) {
+        // Transition resident to wandering: place it just outside the building and give an initial push outward
         routine.state = 'wandering';
-        routine.timer = 15 + Math.random() * 20; // Wander for 15-35 seconds
-        automated.logic = 'wander'; // Use existing wander logic
+        routine.timer = 15 + Math.random() * 20;
+        automated.logic = 'wander';
         renderable.visible = true;
 
-        const homeBuildingPos = this.entityManager.getComponent(routine.homeBuildingId, Position);
-        if(homeBuildingPos) {
-            position.x = homeBuildingPos.x;
-            position.y = homeBuildingPos.y;
+        const homeId = routine.homeBuildingId;
+        const buildingPos = this.entityManager.getComponent(homeId, Position);
+        const buildingCol = this.entityManager.getComponent(homeId, Collidable);
+        if (buildingPos && buildingCol) {
+            // pick a random exit angle
+            const angle = Math.random() * Math.PI * 2;
+            const spawnRadius = Math.max(buildingCol.width, buildingCol.height) / 2
+                              + renderable.width / 2 + 2;
+            position.x = buildingPos.x + Math.cos(angle) * spawnRadius;
+            position.y = buildingPos.y + Math.sin(angle) * spawnRadius;
+
+            // kick off with initial velocity in that direction
+            const velocity = this.entityManager.getComponent(id, Velocity);
+            if (velocity) {
+                velocity.vx = Math.cos(angle) * routine.speed;
+                velocity.vy = Math.sin(angle) * routine.speed;
+            }
+        } else if (buildingPos) {
+            // fallback if no collidable data
+            position.x = buildingPos.x;
+            position.y = buildingPos.y;
         }
     }
     

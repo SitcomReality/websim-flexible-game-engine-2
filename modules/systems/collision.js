@@ -64,19 +64,23 @@ export default class CollisionSystem {
     handleResidentBuildingCollision(idA, idB) {
         const isAResident = this.entityManager.getComponent(idA, Routine);
         const isBBuilding = this.entityManager.getComponent(idB, Building);
-
-        // Check if we have one resident and one building.
+ 
         if (!isAResident || !isBBuilding) {
             return;
         }
-        
+ 
+        const routine = isAResident;
+        // skip any collision logic while resident is "inside" to avoid jitter
+        if (routine.state === 'inBuilding') {
+            return;
+        }
+ 
         const residentId = idA;
         const buildingId = idB;
-        const routine = isAResident; // already fetched
         const velocity = this.entityManager.getComponent(residentId, Velocity);
-
+ 
         if (!velocity) return;
-
+ 
         // If the resident is returning home TO THIS BUILDING, fire an event.
         if (routine.state === 'returning' && routine.homeBuildingId === buildingId) {
             this.engine.eventBus.emit('resident:reachedHome', { residentId });
