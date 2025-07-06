@@ -32,7 +32,7 @@ Below is an incremental plan to transform the engine template into a top-down ci
    - Implement a simple routine: leave building, wander around within a radius, then return on a timer.  
    - Use `Automated` logic or a new `Routine` component to govern state (leaving, roaming, returning).
 
-- [ ] **7. Click-to-Control Mechanic**  
+- [x] **7. Click-to-Control Mechanic**  
    - Extend `InputHandler` to detect mouse clicks and translate screen → world coords.  
    - On click, query which resident entity (circle hit test) was clicked.  
    - If clicked, switch camera target to that entity and enable fine movement control (override AI).

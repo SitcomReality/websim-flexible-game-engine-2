@@ -25,6 +25,16 @@ export default class InputHandler {
             this.keys.delete(lowerKey);
             this.eventBus.emit(`input:keyup:${lowerKey}`, { key: e.key });
         });
+
+        // Add mouse click listener
+        const canvas = document.getElementById('gameCanvas');
+        canvas.addEventListener('click', (e) => {
+            if (this.eventBus) {
+                // We emit screen coordinates. The conversion to world coordinates
+                // will be handled by a system that has access to the camera.
+                this.eventBus.emit('input:click', { x: e.clientX, y: e.clientY });
+            }
+        });
     }
     
     isPressed(key) {

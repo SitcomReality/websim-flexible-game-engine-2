@@ -4,6 +4,9 @@ import ResourceWallet from '/components/resourceWallet.js';
 import Position from '/components/position.js';
 import Dialogue from '/components/dialogue.js';
 import Text from '/components/text.js';
+import Routine from '/components/routine.js';
+import Renderable from '/components/renderable.js';
+import Automated from '/components/automated.js';
 
 export default class InteractionSystem {
     init(context) {
@@ -12,6 +15,8 @@ export default class InteractionSystem {
         this.notificationService = this.engine.systems.ui.notificationService;
         this.dialogueService = this.engine.systems.ui.dialogueService;
         this.input = this.engine.systems.input;
+        this.camera = this.engine.systems.camera;
+        this.controlledEntityId = null;
 
         this.interactionKey = 'e';
         this.lastInteractionKeyState = false;
@@ -19,6 +24,62 @@ export default class InteractionSystem {
 
         // Listen for collision events
         this.engine.eventBus.on('collision:detected', this.handleCollision.bind(this));
+        this.engine.eventBus.on('input:click', this.handleMouseClick.bind(this));
+    }
+
+    handleMouseClick({ x, y }) {
+        const worldCoords = this.camera.screenToWorld(x, y);
+        if (!worldCoords) return;
+
+        // Check if we clicked on a resident
+        const residentEntities = this.entityManager.getEntitiesWithComponents(Routine, Position, Renderable);
+        let clickedEntity = null;
+
+        for (const id of residentEntities) {
+            const pos = this.entityManager.getComponent(id, Position);
+            const render = this.entityManager.getComponent(id, Renderable);
+
+            if (!render.visible) continue;
+
+            const distance = Math.hypot(worldCoords.x - pos.x, worldCoords.y - pos.y);
+            if (distance <= render.size) {
+                clickedEntity = id;
+                break;
+            }
+        }
+
+        this.setControlledEntity(clickedEntity);
+    }
+
+    setControlledEntity(entityId) {
+        // If there's a previously controlled entity, revert it to AI control.
+        if (this.controlledEntityId !== null && this.controlledEntityId !== entityId) {
+            const oldControlled = this.controlledEntityId;
+            // This check is important in case the entity was destroyed while controlled
+            if (this.entityManager.entities.has(oldControlled)) {
+                this.entityManager.removeComponent(oldControlled, PlayerControllable);
+                // Give it back its brain
+                if (!this.entityManager.getComponent(oldControlled, Automated)) {
+                    this.entityManager.addComponent(oldControlled, new Automated('wander'));
+                }
+            }
+        }
+
+        // If we clicked a new entity, take control.
+        if (entityId !== null) {
+            this.controlledEntityId = entityId;
+            if (!this.entityManager.getComponent(entityId, PlayerControllable)) {
+                this.entityManager.addComponent(entityId, new PlayerControllable(100));
+            }
+            // Remove its brain so it doesn't wander off
+            this.entityManager.removeComponent(entityId, Automated);
+            this.camera.setTarget(entityId);
+            this.engine.eventBus.emit('control:changed', { mode: 'player', entityId: entityId });
+        } else { // If we clicked the background or the same entity, release control.
+            this.controlledEntityId = null;
+            this.camera.setTarget(null);
+            this.engine.eventBus.emit('control:changed', { mode: 'camera' });
+        }
     }
 
     handleCollision(collisionData) {

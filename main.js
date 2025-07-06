@@ -142,6 +142,16 @@ function main() {
     // Set initial state of the button
     playPauseButton.classList.add('paused');
 
+    // --- Control Mode UI Update ---
+    const controlModeDisplay = document.getElementById('control-mode-display');
+    engine.eventBus.on('control:changed', ({ mode, entityId }) => {
+        if (mode === 'player') {
+            controlModeDisplay.textContent = `Controlling Resident #${entityId}`;
+        } else {
+            controlModeDisplay.textContent = 'Free Camera';
+        }
+    });
+
     // --- Event Listeners & Example UI ---
     const modalService = engine.systems.ui.modalService;
     const notificationService = engine.systems.ui.notificationService;

@@ -18,6 +18,11 @@ export default class AutomationSystem {
             const vel = this.entityManager.getComponent(id, Velocity);
             const routine = this.entityManager.getComponent(id, Routine);
 
+            // Do not run wander logic if entity is being controlled by the player
+            if (this.entityManager.getComponent(id, PlayerControllable)) {
+                continue;
+            }
+
             if (automated.logic === 'wander') {
                 this.wander(automated, vel, routine ? routine.speed : 75);
             }

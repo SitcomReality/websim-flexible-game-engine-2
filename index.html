@@ -43,6 +43,21 @@
         #statsOverlay, #controlsInfo, #player-hub, #settings-button {
             display: none; /* Hide old UI elements as per step 1 */
         }
+        #control-mode-display {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            z-index: 500;
+            border: 1px solid #444;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -58,6 +73,7 @@
     <div id="modal-container"></div>
     <div id="dialogue-container"></div>
     <div id="player-hub-container"></div>
+    <div id="control-mode-display">Free Camera</div>
 
     <script type="module" src="/main.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>

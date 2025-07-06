@@ -56,6 +56,15 @@ export default class EntityManager {
         this.entities.get(entityId).add(componentName);
     }
 
+    removeComponent(entityId, componentClass) {
+        const componentName = componentClass.name;
+        const store = this.componentStores.get(componentName);
+        if (store && store.has(entityId)) {
+            store.delete(entityId);
+            this.entities.get(entityId)?.delete(componentName);
+        }
+    }
+
     getComponent(entityId, componentClass) {
         const componentName = componentClass.name;
         return this.componentStores.get(componentName)?.get(entityId);
