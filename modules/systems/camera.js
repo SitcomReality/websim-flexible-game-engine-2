@@ -17,10 +17,14 @@ export default class CameraSystem {
         this.engine = context.engine;
         this.input = this.engine.systems.input;
         this.entityManager = this.engine.systems.entityManager;
+        // Lazy-initialize canvas
+        if (this.engine.systems.render) {
+            this.canvas = this.engine.systems.render.ctx.canvas;
+        }
     }
 
     update(delta, engine, realDelta) {
-        // Lazy-initialize canvas if it hasn't been already
+        // Lazy-initialize canvas if it wasn't ready during init
         if (!this.canvas && this.engine.systems.render) {
             this.canvas = this.engine.systems.render.ctx.canvas;
         }
@@ -56,5 +60,19 @@ export default class CameraSystem {
 
     restoreTransform(ctx) {
         ctx.restore();
+    }
+
+    getViewBounds() {
+        if (!this.canvas) return null;
+
+        const viewWidth = this.canvas.width / this.zoom;
+        const viewHeight = this.canvas.height / this.zoom;
+
+        return {
+            x: this.x - viewWidth / 2,
+            y: this.y - viewHeight / 2,
+            width: viewWidth,
+            height: viewHeight
+        };
     }
 }

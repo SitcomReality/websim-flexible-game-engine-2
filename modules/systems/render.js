@@ -48,7 +48,10 @@ export default class RenderEngine {
     }
     
     drawEntities() {
-        if (!this.entityManager) return;
+        if (!this.entityManager || !this.camera) return;
+
+        const viewBounds = this.camera.getViewBounds();
+        if (!viewBounds) return; // Camera or canvas not ready
 
         const entitiesToRender = this.entityManager.getEntitiesWithComponents(Position, Renderable);
 
@@ -57,6 +60,16 @@ export default class RenderEngine {
             const render = this.entityManager.getComponent(id, Renderable);
 
             if (!render.visible) continue; // Skip rendering if not visible
+
+            // --- Frustum Culling ---
+            // Add a small buffer to prevent popping at the edges
+            const buffer = Math.max(render.width, render.height); 
+            if (pos.x + buffer < viewBounds.x ||
+                pos.x - buffer > viewBounds.x + viewBounds.width ||
+                pos.y + buffer < viewBounds.y ||
+                pos.y - buffer > viewBounds.y + viewBounds.height) {
+                continue; // Skip entity if it's outside the view
+            }
 
             const text = this.entityManager.getComponent(id, Text);
             const building = this.entityManager.getComponent(id, Building); // Get building data

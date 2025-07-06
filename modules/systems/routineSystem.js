@@ -11,38 +11,96 @@ export default class RoutineSystem {
     }
 
     update(delta) {
-        if (!this.entityManager) return;
+        if (!this.entityManager || !this.engine.systems.camera) return;
         
         const entities = this.entityManager.getEntitiesWithComponents(Routine, Position, Velocity, Automated, Renderable);
         const deltaTimeSeconds = delta / 1000;
+        
+        const viewBounds = this.engine.systems.camera.getViewBounds();
+        if (!viewBounds) return;
 
         for (const id of entities) {
             const routine = this.entityManager.getComponent(id, Routine);
             const pos = this.entityManager.getComponent(id, Position);
-            const vel = this.entityManager.getComponent(id, Velocity);
-            const automated = this.entityManager.getComponent(id, Automated);
-            const renderable = this.entityManager.getComponent(id, Renderable);
 
+            // --- Culling & AI LOD ---
+            // Check if the entity is inside the view bounds. Add a buffer so AI kicks in before they are visible.
+            const buffer = 200;
+            const isInView = (
+                pos.x > viewBounds.x - buffer &&
+                pos.x < viewBounds.x + viewBounds.width + buffer &&
+                pos.y > viewBounds.y - buffer &&
+                pos.y < viewBounds.y + viewBounds.height + buffer
+            );
+
+            // Both in-view and out-of-view entities tick down their timers.
             routine.timer -= deltaTimeSeconds;
 
-            if (routine.timer <= 0) {
-                switch (routine.state) {
-                    case 'inBuilding':
-                        this.startWandering(id, routine, automated, renderable, pos);
-                        break;
-                    case 'wandering':
-                        this.startReturning(routine, automated);
-                        break;
-                    case 'returning':
-                        // Failsafe timer ran out, force them inside
-                        this.goInsideBuilding(id, routine, automated, renderable, vel);
-                        break;
+            if (isInView) {
+                // Entity is on-screen, run full simulation logic.
+                const vel = this.entityManager.getComponent(id, Velocity);
+                const automated = this.entityManager.getComponent(id, Automated);
+                const renderable = this.entityManager.getComponent(id, Renderable);
+
+                if (routine.timer <= 0) {
+                    this.triggerStateChange(id, routine, automated, renderable, vel, pos);
                 }
+                
+                if (routine.state === 'returning') {
+                    this.handleReturnMovement(id, routine, pos, vel);
+                }
+            } else {
+                 // Entity is off-screen. Run simplified "abstract" simulation.
+                 // We don't need velocity, automation, or renderable components here.
+                 
+                 // If the timer runs out, transition their state abstractly.
+                 if (routine.timer <= 0) {
+                    switch (routine.state) {
+                        case 'inBuilding':
+                            // They want to leave. Set state and timer, but keep them invisible and non-moving.
+                            // The full logic will run when they enter the camera view.
+                            routine.state = 'wandering';
+                            routine.timer = 15 + Math.random() * 20; // Wander for 15-35 seconds
+                            // position is already at home building
+                            break;
+                        case 'wandering':
+                            // They should start returning home. We can calculate an estimated travel time.
+                            const homePos = this.entityManager.getComponent(routine.homeBuildingId, Position);
+                            if (homePos) {
+                                // Assume they start returning from their wander radius.
+                                const dist = routine.wanderRadius;
+                                const speed = routine.speed;
+                                routine.state = 'returning';
+                                // Estimate time to return + some buffer
+                                routine.timer = (dist / speed) + 5;
+                            } else {
+                                // Failsafe, just go inside.
+                                this.goInsideBuilding(id, routine, null, null, null, true);
+                            }
+                            break;
+                        case 'returning':
+                            // Their "return" timer is up. They are now home.
+                             this.goInsideBuilding(id, routine, null, null, null, true);
+                            break;
+                    }
+                 }
             }
-            
-            if (routine.state === 'returning') {
-                this.handleReturnMovement(id, routine, pos, vel);
-            }
+        }
+    }
+    
+    // Extracted logic to be used by the "in-view" simulation path.
+    triggerStateChange(id, routine, automated, renderable, vel, pos) {
+        switch (routine.state) {
+            case 'inBuilding':
+                this.startWandering(id, routine, automated, renderable, pos);
+                break;
+            case 'wandering':
+                this.startReturning(routine, automated);
+                break;
+            case 'returning':
+                // Failsafe timer ran out, force them inside
+                this.goInsideBuilding(id, routine, automated, renderable, vel);
+                break;
         }
     }
 
@@ -65,13 +123,21 @@ export default class RoutineSystem {
         routine.timer = 60; // Failsafe: if they don't reach home in 60s, they teleport inside
     }
     
-    goInsideBuilding(id, routine, automated, renderable, velocity) {
+    goInsideBuilding(id, routine, automated, renderable, velocity, isAbstract = false) {
         routine.state = 'inBuilding';
         routine.timer = 5 + Math.random() * 15; // Stay inside for 5-20 seconds
-        automated.logic = 'idle';
-        velocity.vx = 0;
-        velocity.vy = 0;
-        renderable.visible = false;
+        
+        // Only modify components if not running an abstract (off-screen) update.
+        if (!isAbstract) {
+            automated.logic = 'idle';
+            velocity.vx = 0;
+            velocity.vy = 0;
+            renderable.visible = false;
+        } else {
+            // Ensure visibility is off for abstract entities that go inside.
+            const r = this.entityManager.getComponent(id, Renderable);
+            if (r) r.visible = false;
+        }
     }
     
     handleReturnMovement(id, routine, position, velocity) {

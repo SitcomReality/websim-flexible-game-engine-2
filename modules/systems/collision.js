@@ -11,14 +11,33 @@ export default class CollisionSystem {
     }
 
     update(delta) {
-        const entities = this.entityManager.getEntitiesWithComponents(Position, Collidable);
-        const entityArray = Array.from(entities); // Convert Set to Array for easier iteration
+        if (!this.entityManager || !this.engine.systems.camera) return;
 
-        // Naive O(n^2) collision check. Can be optimized with spatial hashing/quadtrees for larger scenes.
-        for (let i = 0; i < entityArray.length; i++) {
-            for (let j = i + 1; j < entityArray.length; j++) {
-                const id1 = entityArray[i];
-                const id2 = entityArray[j];
+        const viewBounds = this.engine.systems.camera.getViewBounds();
+        if (!viewBounds) return;
+
+        const entities = this.entityManager.getEntitiesWithComponents(Position, Collidable);
+        
+        // Filter for entities within the camera view to reduce collision checks
+        const entitiesInView = [];
+        for (const id of entities) {
+            const pos = this.entityManager.getComponent(id, Position);
+            const col = this.entityManager.getComponent(id, Collidable);
+
+            if (pos.x + col.width / 2 > viewBounds.x &&
+                pos.x - col.width / 2 < viewBounds.x + viewBounds.width &&
+                pos.y + col.height / 2 > viewBounds.y &&
+                pos.y - col.height / 2 < viewBounds.y + viewBounds.height)
+            {
+                entitiesInView.push(id);
+            }
+        }
+        
+        // Now run the N^2 check only on the much smaller, culled list.
+        for (let i = 0; i < entitiesInView.length; i++) {
+            for (let j = i + 1; j < entitiesInView.length; j++) {
+                const id1 = entitiesInView[i];
+                const id2 = entitiesInView[j];
 
                 const pos1 = this.entityManager.getComponent(id1, Position);
                 const col1 = this.entityManager.getComponent(id1, Collidable);
