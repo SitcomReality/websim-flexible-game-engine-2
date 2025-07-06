@@ -32,23 +32,40 @@ export default class CityBuilderSystem {
 
     async buildCity() {
         console.log("Building the city...");
-        const projects = await this.websimApi.getTrendingProjects(this.gridSize * this.gridSize);
+        const maxBuildings = 100; // 25% of the original 400
+        const projects = await this.websimApi.getTrendingProjects(maxBuildings);
 
         if (projects.length === 0) {
             console.warn("No projects found to build the city. Check API connection or data.");
             return;
         }
         
-        // Simple grid layout
+        // New: Organic spiral layout. Places most popular projects (first in the list) at the center.
+        let x = 0, y = 0;
+        let dx = 0, dy = -1;
+        
+        // Center the spiral in the grid space
+        const centerOffset = Math.floor(Math.sqrt(projects.length) / 2);
+
         for (let i = 0; i < projects.length; i++) {
             const project = projects[i];
-            const gridX = i % this.gridSize;
-            const gridY = Math.floor(i / this.gridSize);
+
+            // Use grid coordinates for positioning
+            const gridX = x + centerOffset;
+            const gridY = y + centerOffset;
 
             const buildingId = this.createBuildingEntity(project, gridX, gridY);
             this.spawnResidentsForBuilding(buildingId, project.commentsCount);
+
+            // Spiral logic to find the next coordinate
+            if (x === y || (x < 0 && x === -y) || (x > 0 && x === 1 - y)) {
+                // Change direction at corners of the spiral
+                [dx, dy] = [-dy, dx];
+            }
+            x += dx;
+            y += dy;
         }
-        console.log(`City built with ${projects.length} buildings.`);
+        console.log(`City built with ${projects.length} buildings in a spiral layout.`);
     }
 
     createBuildingEntity(projectData, gridX, gridY) {
