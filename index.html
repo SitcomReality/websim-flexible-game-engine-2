@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flexible Game Engine</title>
+    <title>Websim City</title>
     
     <link rel="stylesheet" href="/modules/ui/style.css">
 
@@ -23,90 +23,28 @@
 
     <style>
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
             margin: 0;
-            background-color: #f0f0f0;
+            overflow: hidden; /* Prevent scrollbars */
+            background-color: #000;
             font-family: Arial, sans-serif;
         }
-        #gameContainer {
+        #city-container {
             position: relative;
-            width: 800px; /* Match canvas width */
-            height: 600px; /* Match canvas height */
-            border: 1px solid black;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            width: 100vw;
+            height: 100vh;
         }
         canvas {
             display: block; /* Remove extra space below canvas */
+            background-color: #1a1a2a;
         }
-        #statsOverlay {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background-color: rgba(0, 0, 0, 0.7);
-            color: white;
-            padding: 10px;
-            border-radius: 5px;
-            font-size: 14px;
-            line-height: 1.5;
-            z-index: 10;
-        }
-        #statsOverlay span {
-            display: block;
-        }
-        #controlsInfo {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            background-color: rgba(0, 0, 0, 0.7);
-            color: white;
-            padding: 10px;
-            border-radius: 5px;
-            font-size: 12px;
-            z-index: 10;
-        }
-        #controlsInfo ul {
-            list-style-type: none;
-            padding: 0;
-            margin: 0;
-        }
-        #controlsInfo li {
-            margin-bottom: 5px;
-        }
-        #controlsInfo li strong {
-            display: inline-block;
-            width: 80px;
+        #statsOverlay, #controlsInfo, #player-hub, #settings-button {
+            display: none; /* Hide old UI elements as per step 1 */
         }
     </style>
 </head>
 <body>
-    <div id="gameContainer">
-        <canvas id="gameCanvas" width="800" height="600"></canvas>
-        <div id="statsOverlay">
-            <span id="engineTime">Engine Time: 0.00 ms</span>
-            <span id="fpsCounter">FPS: 0</span>
-            <span id="gameSpeed">Game Speed: x2</span>
-            <span id="pauseStatus">Status: Running</span>
-        </div>
-        <div id="player-hub"></div>
-        <div id="controlsInfo">
-            <p>Controls:</p>
-            <ul>
-                <li><strong>'P'</strong>: Toggle Pause</li>
-                <li><strong>'=' / '+'</strong>: Increase Game Speed</li>
-                <li><strong>Arrow Keys</strong>: Move Player Entity</li>
-                <li><strong>'E'</strong>: Interact with objects/NPCs</li>
-                <li><strong>'L'</strong>: Load Next Scene</li>
-                <li><strong>'S'</strong>: Open Save/Load Menu</li>
-                <li><strong>'M'</strong>: Show Welcome Modal</li>
-                <li><strong>'N'</strong>: Show Notification</li>
-                <li><strong>'R'</strong>: Show Feature Roadmap</li>
-                <li><strong>'O'</strong>: Open Settings Menu</li>
-            </ul>
-        </div>
-        <button id="settings-button" class="game-button"></button>
+    <div id="city-container">
+        <canvas id="gameCanvas"></canvas>
     </div>
     
     <!-- UI Containers -->
@@ -147,6 +85,19 @@
         import Dialogue from '/components/dialogue.js';
         
         const canvas = document.getElementById('gameCanvas');
+
+        // --- New: Fullscreen Canvas Logic ---
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // We'll need to inform the render system of the new size
+            if (engine && engine.systems.render) {
+                engine.systems.render.resize(canvas.width, canvas.height);
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas(); // Initial size
+        // --- End New ---
         
         const state = new StateManager();
         const input = new InputHandler();
@@ -206,30 +157,31 @@
 
         // --- Initial Scene Load ---
         // Entity creation is now handled by the SceneManager loading a scene file.
-        sceneManager.loadScene('/scenes/default.json');
+        // For now, load an empty scene as we start building the city.
+        sceneManager.loadScene('/scenes/empty.json');
         
-        // Let's add another scene to switch to
-        engine.eventBus.on('input:keydown:l', () => {
-            if (sceneManager.currentSceneName === 'default') {
-                sceneManager.loadScene('/scenes/scene2.json');
-            } else {
-                sceneManager.loadScene('/scenes/default.json');
-            }
-        });
+        // The old scene switching logic is no longer needed.
+        // engine.eventBus.on('input:keydown:l', () => {
+        //     if (sceneManager.currentSceneName === 'default') {
+        //         sceneManager.loadScene('/scenes/scene2.json');
+        //     } else {
+        //         sceneManager.loadScene('/scenes/default.json');
+        //     }
+        // });
         
         engine.start();
 
-        // --- Example UI Usage ---
+        // --- Example UI Usage (Now Hidden) ---
         const modalService = engine.systems.ui.modalService;
         const notificationService = engine.systems.ui.notificationService;
 
-        // Example modal
-        modalService.show(
-            'Welcome!',
-            'This is a demonstration of the new UI system. <p>Press <strong>M</strong> to close this and open it again.</p><p>Press <strong>N</strong> to test the notification system.</p>'
-        );
+        // Example modal - keep logic but it won't be triggered by default
+        // modalService.show(
+        //     'Welcome!',
+        //     'This is a demonstration of the new UI system. <p>Press <strong>M</strong> to close this and open it again.</p><p>Press <strong>N</strong> to test the notification system.</p>'
+        // );
         
-        // Example key listeners for UI
+        // Keep key listeners for debugging if needed, but the UI itself is hidden.
         engine.eventBus.on('input:keydown:m', () => {
              if (modalService.isOpen()) {
                 modalService.hide();
@@ -253,9 +205,10 @@
             engine.systems.ui.showSettingsMenu();
         });
 
-        document.getElementById('settings-button').addEventListener('click', () => {
-            engine.systems.ui.showSettingsMenu();
-        });
+        // The settings button is hidden, so this listener is effectively dormant.
+        // document.getElementById('settings-button').addEventListener('click', () => {
+        //     engine.systems.ui.showSettingsMenu();
+        // });
 
         // Initialize new service
         const roadmapService = new FeatureRoadmapService();

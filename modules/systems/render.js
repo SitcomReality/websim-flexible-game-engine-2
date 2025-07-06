@@ -7,7 +7,7 @@ export default class RenderEngine {
         this.ctx = canvas.getContext('2d');
         this.width = canvas.width;
         this.height = canvas.height;
-        // Get references to HTML elements for stats display
+        // Get references to HTML elements for stats display - these are now hidden
         this.statsOverlay = document.getElementById('statsOverlay');
         this.engineTimeSpan = document.getElementById('engineTime');
         this.fpsSpan = document.getElementById('fpsCounter');
@@ -26,6 +26,12 @@ export default class RenderEngine {
         this.eventBus.on('engine:timeScale', this.handleTimeScale.bind(this));
     }
     
+    // New method to handle canvas resizing
+    resize(width, height) {
+        this.width = width;
+        this.height = height;
+    }
+
     handlePause(payload) {
         // Reactive rendering updates when pause state changes
     }
@@ -94,12 +100,12 @@ export default class RenderEngine {
         
         this.drawEntities();
 
-        // Update stats overlay if elements and engine exist
-        if (this.statsOverlay && engine) {
-            this.engineTimeSpan.textContent = `Engine Time: ${engine.totalEngineTime.toFixed(2)} ms`;
-            this.fpsSpan.textContent = `FPS: ${engine.fps}`;
-            this.gameSpeedSpan.textContent = `Game Speed: x${engine.currentTimeScale}`;
-            this.pauseStatusSpan.textContent = `Status: ${engine.isRunning ? 'Running' : 'Paused'}`;
-        }
+        // The stats overlay is hidden, but we'll keep the logic commented out for potential future debug use.
+        // if (this.statsOverlay && engine) {
+        //     this.engineTimeSpan.textContent = `Engine Time: ${engine.totalEngineTime.toFixed(2)} ms`;
+        //     this.fpsSpan.textContent = `FPS: ${engine.fps}`;
+        //     this.gameSpeedSpan.textContent = `Game Speed: x${engine.currentTimeScale}`;
+        //     this.pauseStatusSpan.textContent = `Status: ${engine.isRunning ? 'Running' : 'Paused'}`;
+        // }
     }
 }
