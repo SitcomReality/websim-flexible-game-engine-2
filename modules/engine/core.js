@@ -115,7 +115,13 @@ export class GameEngine {
         
         // Pass both gameDelta and realDelta to systems.
         Object.values(this.systems).forEach(sys => {
-            if (sys.update) sys.update(gameDelta, this, realDelta);
+            if (sys.update) {
+                // Only run the system's update if the engine is running,
+                // or if the system is explicitly marked to run when paused.
+                if (this.isRunning || sys.runWhenPaused) {
+                    sys.update(gameDelta, this, realDelta);
+                }
+            }
         });
         
         // After processing systems, emit tick complete event

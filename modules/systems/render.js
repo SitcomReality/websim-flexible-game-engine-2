@@ -4,6 +4,7 @@ import Text from '/components/text.js';
 import Building from '/components/building.js';
 
 export default class RenderEngine {
+    runWhenPaused = true; // This system should run even when the game is paused to keep the screen updated.
     constructor(canvas) {
         this.ctx = canvas.getContext('2d');
         this.width = canvas.width;

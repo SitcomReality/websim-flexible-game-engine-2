@@ -1,4 +1,5 @@
 export default class CameraSystem {
+    runWhenPaused = true; // Allows camera panning even when the simulation is paused.
     constructor(x = 0, y = 0, zoom = 1) {
         this.x = x;
         this.y = y;
