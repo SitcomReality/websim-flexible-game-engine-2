@@ -1,5 +1,8 @@
 import Position from '/components/position.js';
 import Collidable from '/components/collidable.js';
+import Building from '/components/building.js';
+import Routine from '/components/routine.js';
+import Velocity from '/components/velocity.js';
 
 export default class CollisionSystem {
     init(context) {
@@ -30,8 +33,24 @@ export default class CollisionSystem {
                 if (this.areRectsColliding(pos1, col1, pos2, col2)) {
                     // Fire an event for other systems to react to.
                     this.engine.eventBus.emit('collision:detected', { entityId1: id1, entityId2: id2 });
+                    
+                    // New: Handle resident-building collision directly
+                    this.handleResidentBuildingCollision(id1, id2);
+                    this.handleResidentBuildingCollision(id2, id1);
                 }
             }
+        }
+    }
+    
+    handleResidentBuildingCollision(idA, idB) {
+        const isAResident = this.entityManager.getComponent(idA, Routine) && this.entityManager.getComponent(idA, Velocity);
+        const isBBuilding = this.entityManager.getComponent(idB, Building);
+
+        if (isAResident && isBBuilding) {
+            const residentVel = this.entityManager.getComponent(idA, Velocity);
+            // Simple bounce logic: reverse velocity
+            residentVel.vx *= -1;
+            residentVel.vy *= -1;
         }
     }
 

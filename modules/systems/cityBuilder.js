@@ -5,6 +5,7 @@ import Renderable from '/components/renderable.js';
 import Routine from '/components/routine.js';
 import Automated from '/components/automated.js';
 import Velocity from '/components/velocity.js';
+import Collidable from '/components/collidable.js';
 
 export default class CityBuilderSystem {
     constructor() {
@@ -76,6 +77,7 @@ export default class CityBuilderSystem {
         renderable.width = size;
         renderable.height = size;
         this.entityManager.addComponent(entityId, renderable);
+        this.entityManager.addComponent(entityId, new Collidable(size, size));
         
         return entityId;
     }
@@ -98,6 +100,7 @@ export default class CityBuilderSystem {
             const renderable = new Renderable('#aaffff', 4);
             renderable.visible = false;
             this.entityManager.addComponent(residentId, renderable);
+            this.entityManager.addComponent(residentId, new Collidable(renderable.width, renderable.height));
             // AI Components
             this.entityManager.addComponent(residentId, new Automated('idle'));
             this.entityManager.addComponent(residentId, new Routine(buildingId));
