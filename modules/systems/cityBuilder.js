@@ -20,6 +20,7 @@ export default class CityBuilderSystem {
     init(context) {
         this.engine = context.engine;
         this.entityManager = this.engine.systems.entityManager;
+        this.settingsService = this.engine.systems.ui.settingsService;
     }
 
     update(delta) {
@@ -86,8 +87,10 @@ export default class CityBuilderSystem {
         const buildingPos = this.entityManager.getComponent(buildingId, Position);
         if (!buildingPos) return;
 
-        // Cap residents for performance
-        const count = Math.min(residentCount, 10);
+        // Cap residents for performance and apply the population factor from settings
+        const populationFactor = this.settingsService.get('simulation.populationFactor');
+        const baseCount = Math.min(residentCount, 10);
+        const count = Math.round(baseCount * populationFactor);
 
         for (let i = 0; i < count; i++) {
             const residentId = this.entityManager.createEntity();

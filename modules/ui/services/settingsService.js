@@ -11,6 +11,14 @@ export default class SettingsService {
                 step: 0.01,
                 value: 0.8,
             },
+            'simulation.populationFactor': {
+                label: 'Population Density',
+                type: 'range',
+                min: 0,
+                max: 2,
+                step: 0.05,
+                value: 0.25
+            },
             // Example of another setting type
             'graphics.showFps': {
                 label: 'Show FPS Counter',
