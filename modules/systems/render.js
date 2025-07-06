@@ -1,0 +1,105 @@
+import Position from '/components/position.js';
+import Renderable from '/components/renderable.js';
+import Text from '/components/text.js';
+
+export default class RenderEngine {
+    constructor(canvas) {
+        this.ctx = canvas.getContext('2d');
+        this.width = canvas.width;
+        this.height = canvas.height;
+        // Get references to HTML elements for stats display
+        this.statsOverlay = document.getElementById('statsOverlay');
+        this.engineTimeSpan = document.getElementById('engineTime');
+        this.fpsSpan = document.getElementById('fpsCounter');
+        this.gameSpeedSpan = document.getElementById('gameSpeed');
+        this.pauseStatusSpan = document.getElementById('pauseStatus');
+    }
+    
+    init(context) {
+        this.engine = context.engine;
+        this.eventBus = context.eventBus;
+        this.entityManager = this.engine.systems.entityManager;
+        this.assetManager = this.engine.systems.assetManager;
+
+        // Subscribe to engine events
+        this.eventBus.on('engine:pause', this.handlePause.bind(this));
+        this.eventBus.on('engine:timeScale', this.handleTimeScale.bind(this));
+    }
+    
+    handlePause(payload) {
+        // Reactive rendering updates when pause state changes
+    }
+    
+    handleTimeScale(payload) {
+        // Reactive rendering updates when time scale changes
+    }
+    
+    clear() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+    }
+    
+    drawEntities() {
+        if (!this.entityManager) return;
+
+        const entitiesToRender = this.entityManager.getEntitiesWithComponents(Position, Renderable);
+
+        for (const id of entitiesToRender) {
+            const pos = this.entityManager.getComponent(id, Position);
+            const render = this.entityManager.getComponent(id, Renderable);
+            const text = this.entityManager.getComponent(id, Text);
+
+            if (render.sprite && this.assetManager) {
+                const img = this.assetManager.get(render.sprite);
+                if (img) {
+                    // Draw sprite centered on the position
+                    this.ctx.drawImage(img, pos.x - render.width / 2, pos.y - render.height / 2, render.width, render.height);
+                } else {
+                    // Fallback if sprite is defined but not loaded/found
+                    this.drawCircle(pos, 'magenta', 5); // Use a noticeable color for missing sprites
+                }
+            } else {
+                // Original circle drawing logic
+                this.drawCircle(pos, render.color, render.size);
+            }
+            
+            // Draw text if the entity has a Text component
+            if (text) {
+                this.drawText(pos, text);
+            }
+        }
+    }
+
+    drawCircle(pos, color, size) {
+        this.ctx.fillStyle = color;
+        this.ctx.beginPath();
+        this.ctx.arc(pos.x, pos.y, size, 0, Math.PI * 2);
+        this.ctx.fill();
+    }
+    
+    drawText(pos, textComponent) {
+        this.ctx.font = textComponent.font;
+        this.ctx.fillStyle = textComponent.color;
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        
+        const x = pos.x + textComponent.offset.x;
+        const y = pos.y + textComponent.offset.y;
+
+        this.ctx.fillText(textComponent.text, x, y);
+    }
+
+    // Accept the engine instance to get its current state and statistics
+    update(delta, engine) {
+        this.clear();
+        
+        this.drawEntities();
+
+        // Update stats overlay if elements and engine exist
+        if (this.statsOverlay && engine) {
+            this.engineTimeSpan.textContent = `Engine Time: ${engine.totalEngineTime.toFixed(2)} ms`;
+            this.fpsSpan.textContent = `FPS: ${engine.fps}`;
+            this.gameSpeedSpan.textContent = `Game Speed: x${engine.currentTimeScale}`;
+            this.pauseStatusSpan.textContent = `Status: ${engine.isRunning ? 'Running' : 'Paused'}`;
+        }
+    }
+}

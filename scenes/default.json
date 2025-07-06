@@ -1,0 +1,110 @@
+{
+    "name": "default",
+    "assets": [
+        { "key": "playerSprite", "type": "image", "src": "/asset_player.png" },
+        { "key": "npcSprite", "type": "image", "src": "/asset_npc.png" }
+    ],
+    "entities": [
+        {
+            "name": "player",
+            "components": [
+                {
+                    "type": "Position",
+                    "properties": { "x": 100, "y": 100 }
+                },
+                {
+                    "type": "Velocity",
+                    "properties": { "vx": 0, "vy": 0 }
+                },
+                {
+                    "type": "Renderable",
+                    "properties": { "sprite": "playerSprite", "width": 30, "height": 30 }
+                },
+                {
+                    "type": "PlayerControllable",
+                    "properties": { "speed": 200 }
+                },
+                {
+                    "type": "ResourceWallet",
+                    "properties": { "resources": { "scrap": 0, "energy_cells": 5 } }
+                },
+                {
+                    "type": "Inventory",
+                    "properties": { "capacity": 10, "items": [] }
+                },
+                {
+                    "type": "Collidable",
+                    "properties": { "width": 30, "height": 30 }
+                }
+            ]
+        },
+        {
+            "name": "friendly_npc",
+            "components": [
+                {
+                    "type": "Position",
+                    "properties": { "x": 250, "y": 250 }
+                },
+                {
+                    "type": "Velocity",
+                    "properties": { "vx": 0, "vy": 0 }
+                },
+                {
+                     "type": "Renderable",
+                    "properties": { "sprite": "npcSprite", "width": 25, "height": 25 }
+                },
+                {
+                    "type": "Collidable",
+                    "properties": { "width": 25, "height": 25 }
+                },
+                {
+                    "type": "Text",
+                    "properties": { "text": "Friendly NPC", "font": "12px Arial", "color": "#aadeff", "offset": { "x": 0, "y": -20 } }
+                },
+                {
+                    "type": "Dialogue",
+                    "properties": {
+                        "interactionRadius": 60,
+                        "script": [
+                            { "speaker": "Friendly NPC", "text": "Oh, hello there! It's rare to see another ship in this sector." },
+                            { "speaker": "Friendly NPC", "text": "Watch out for the rogue drones. They've been collecting scrap from disabled vessels." },
+                            { "speaker": "You", "text": "Thanks for the warning. I'll be careful." }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "count": 10,
+            "template": {
+                 "name": "npc",
+                 "components": [
+                    {
+                        "type": "Position",
+                        "properties": { "x": "random(800)", "y": "random(600)" }
+                    },
+                    {
+                        "type": "Velocity",
+                        "properties": { "vx": 0, "vy": 0 }
+                    },
+                    {
+                        "type": "Renderable",
+                        "properties": { "sprite": "npcSprite", "width": 20, "height": 20 }
+                    },
+                    {
+                        "type": "Automated",
+                        "properties": { "logic": "wander" }
+                    },
+                    {
+                        "type": "Collidable",
+                        "properties": { "width": 20, "height": 20 }
+                    },
+                    {
+                        "type": "Collectible",
+                        "properties": { "type": "resource", "resource": "scrap", "amount": 10 }
+                    }
+                ]
+            }
+        }
+    ]
+}
