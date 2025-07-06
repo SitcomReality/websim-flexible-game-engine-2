@@ -4,7 +4,7 @@ export class GameEngine {
     constructor() {
         this.isRunning = false;
         this.timeScales = [0.25, 0.5, 1, 2, 4];
-        this.currentTimeScales = 2; // Initial game speed set to 2x
+        this.currentTimeScale = 1; // Start at 1x speed
         this.lastTime = 0;
         this.systems = {};
         this.fixedTimeStep = 1000 / 60;
@@ -50,7 +50,6 @@ export class GameEngine {
         if (this.isRunning) {
             // Reset lastTime to current to prevent large delta after unpausing
             this.lastTime = performance.now();
-            requestAnimationFrame(this.tick.bind(this));
         }
         this.eventBus.emit('engine:pauseToggled', { isRunning: this.isRunning });
     }
@@ -59,17 +58,24 @@ export class GameEngine {
         const index = this.timeScales.indexOf(this.currentTimeScale);
         let newIndex = Math.max(0, Math.min(this.timeScales.length-1, index + direction));
         this.currentTimeScale = this.timeScales[newIndex];
+        this.eventBus.emit('engine:timeScaleChanged', { timeScale: this.currentTimeScale });
         console.log(`Game Speed: x${this.currentTimeScale}`);
     }
 
     tick(currentTime) {
-        if (!this.isRunning) return;
-        
-        const delta = (currentTime - this.lastTime) * this.currentTimeScale;
+        // The engine loop now always runs. `isRunning` determines if game time progresses.
+        if (!this.lastTime) {
+            this.lastTime = currentTime;
+        }
+
+        const realDelta = currentTime - this.lastTime;
         this.lastTime = currentTime;
 
+        // gameDelta is scaled and is 0 when paused.
+        const gameDelta = this.isRunning ? realDelta * this.currentTimeScale : 0;
+        
         // Update engine stats
-        this.totalEngineTime += delta;
+        this.totalEngineTime += gameDelta;
         this.frameCount++;
 
         // Calculate FPS every second
@@ -105,10 +111,11 @@ export class GameEngine {
         }
 
         // Before processing systems, emit tick start event
-        this.eventBus.emit('tick:start', { timestamp: currentTime, delta });
+        this.eventBus.emit('tick:start', { timestamp: currentTime, delta: gameDelta });
         
+        // Pass both gameDelta and realDelta to systems.
         Object.values(this.systems).forEach(sys => {
-            if (sys.update) sys.update(delta, this);
+            if (sys.update) sys.update(gameDelta, this, realDelta);
         });
         
         // After processing systems, emit tick complete event

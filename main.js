@@ -64,7 +64,7 @@ function main() {
     const sceneManager = new SceneManager();
     const collisionSystem = new CollisionSystem();
     const interactionSystem = new InteractionSystem();
-    const playerHub = new PlayerHub(document.getElementById('player-hub'));
+    const playerHub = new PlayerHub(document.getElementById('player-hub-container'));
     const audioService = new AudioService();
     const cameraSystem = new CameraSystem();
     const cityBuilderSystem = new CityBuilderSystem();

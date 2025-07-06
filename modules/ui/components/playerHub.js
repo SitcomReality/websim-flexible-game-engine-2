@@ -28,7 +28,9 @@ export default class PlayerHub {
             this.render();
         } else {
             this.playerEntityId = null;
-            this.container.innerHTML = ''; // Clear hub if no player
+            if (this.container) {
+                this.container.innerHTML = ''; // Clear hub if no player
+            }
         }
     }
 
@@ -48,7 +50,7 @@ export default class PlayerHub {
 
     // The main render method, which always gets the latest data from the entity manager.
     render() {
-        if (this.playerEntityId === null) return;
+        if (this.playerEntityId === null || !this.container) return;
         
         const playerWallet = this.entityManager.getComponent(this.playerEntityId, ResourceWallet);
         const playerInventory = this.entityManager.getComponent(this.playerEntityId, Inventory);

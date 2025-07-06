@@ -18,7 +18,7 @@ export default class CameraSystem {
         this.entityManager = this.engine.systems.entityManager;
     }
 
-    update(delta) {
+    update(delta, engine, realDelta) {
         // Lazy-initialize canvas if it hasn't been already
         if (!this.canvas && this.engine.systems.render) {
             this.canvas = this.engine.systems.render.ctx.canvas;
@@ -27,7 +27,8 @@ export default class CameraSystem {
         if (!this.input || !this.canvas) return;
 
         // Panning with WASD keys, independent of any player character
-        const panSpeedForFrame = (this.panSpeed / this.zoom) * (delta / 1000);
+        // Use realDelta so camera can move even when the game is paused (delta = 0)
+        const panSpeedForFrame = (this.panSpeed / this.zoom) * (realDelta / 1000);
 
         if (this.input.isPressed('w') || this.input.isPressed('arrowup')) {
             this.y -= panSpeedForFrame;
