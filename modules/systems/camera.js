@@ -9,17 +9,22 @@ export default class CameraSystem {
         // For smooth follow
         this.target = null; // entityId to follow
         this.lerpFactor = 0.05; // how quickly to follow
+        this.canvas = null; // To be initialized lazily
     }
 
     init(context) {
         this.engine = context.engine;
         this.input = this.engine.systems.input;
-        this.canvas = this.engine.systems.render.ctx.canvas;
         this.entityManager = this.engine.systems.entityManager;
     }
 
     update(delta) {
-        if (!this.input) return;
+        // Lazy-initialize canvas if it hasn't been already
+        if (!this.canvas && this.engine.systems.render) {
+            this.canvas = this.engine.systems.render.ctx.canvas;
+        }
+
+        if (!this.input || !this.canvas) return;
 
         // Panning with WASD keys, independent of any player character
         const panSpeedForFrame = (this.panSpeed / this.zoom) * (delta / 1000);
@@ -39,6 +44,8 @@ export default class CameraSystem {
     }
 
     applyTransform(ctx) {
+        if (!this.canvas) return; // Guard against being called before canvas is set
+
         ctx.save();
         ctx.translate(this.canvas.width / 2, this.canvas.height / 2);
         ctx.scale(this.zoom, this.zoom);
