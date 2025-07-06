@@ -89,9 +89,36 @@ export default class RenderEngine {
     }
     
     drawBuilding(pos, render, building) {
-        // Simple rectangle for now. Step 5 will add shading.
+        // Step 5: Draw buildings with height-based shading for a pseudo-3D effect.
+        const x = pos.x - render.width / 2;
+        const y = pos.y - render.height / 2;
+        const shadowOffset = building.totalHeight * 0.2; // Shadow length based on height
+        const topFaceOffset = building.totalHeight * 0.1;  // '3D' top face perspective offset
+
+        // 1. Draw the shadow
+        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+        this.ctx.beginPath();
+        this.ctx.moveTo(x, y);
+        this.ctx.lineTo(x - shadowOffset, y + shadowOffset);
+        this.ctx.lineTo(x - shadowOffset + render.width, y + shadowOffset + render.height);
+        this.ctx.lineTo(x + render.width, y + render.height);
+        this.ctx.closePath();
+        this.ctx.fill();
+
+        // 2. Draw the main building body (side faces)
         this.ctx.fillStyle = render.color;
-        this.ctx.fillRect(pos.x - render.width / 2, pos.y - render.height / 2, render.width, render.height);
+        this.ctx.fillRect(x, y, render.width, render.height);
+
+        // 3. Draw the top face with a highlight
+        // A simple way to get a highlight is to lighten the base color.
+        this.ctx.fillStyle = '#aabbaa';
+        this.ctx.beginPath();
+        this.ctx.moveTo(x, y);
+        this.ctx.lineTo(x - topFaceOffset, y - topFaceOffset);
+        this.ctx.lineTo(x - topFaceOffset + render.width, y - topFaceOffset);
+        this.ctx.lineTo(x + render.width, y);
+        this.ctx.closePath();
+        this.ctx.fill();
     }
     
     drawText(pos, textComponent) {

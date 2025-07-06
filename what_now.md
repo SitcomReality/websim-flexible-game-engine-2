@@ -22,7 +22,7 @@ Below is an incremental plan to transform the engine template into a top-down ci
    - Set `height = baseHeight + likes * heightFactor`.  
    - Store comment counts for resident population.
 
-- [ ] **5. Shadow & Lighting Placeholder**  
+- [x] **5. Shadow & Lighting Placeholder**  
    - In the render system, draw each building as a rectangle with height-based shading.  
    - Reserve a `dayNight` parameter for future light/shadow effects.
 

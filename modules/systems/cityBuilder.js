@@ -69,8 +69,8 @@ export default class CityBuilderSystem {
         // 3. Renderable Component (Appearance)
         // We will make the size proportional to its height for now.
         // Step 5 will refine this with better visuals.
-        const size = building.totalHeight * 0.5; 
-        const renderable = new Renderable('grey', size);
+        const size = 50; // Use a fixed base size for all buildings
+        const renderable = new Renderable('#888899', size);
         renderable.width = size;
         renderable.height = size;
         this.entityManager.addComponent(entityId, renderable);
