@@ -70,6 +70,7 @@
         import InteractionSystem from '/systems/interaction.js';
         import PlayerHub from '/ui/components/playerHub.js';
         import AudioService from '/systems/audioService.js';
+        import CameraSystem from '/systems/camera.js';
 
         // Components
         import Position from '/components/position.js';
@@ -115,12 +116,14 @@
         const interactionSystem = new InteractionSystem();
         const playerHub = new PlayerHub(document.getElementById('player-hub'));
         const audioService = new AudioService();
+        const cameraSystem = new CameraSystem();
 
         // Register core systems
         engine.registerSystem('input', input);
         engine.registerSystem('state', state);
         engine.registerSystem('entityManager', entityManager);
         engine.registerSystem('assetManager', assetManager);
+        engine.registerSystem('camera', cameraSystem);
         
         // UI and Audio must be registered before systems that use them.
         engine.registerSystem('ui', uiSystem);

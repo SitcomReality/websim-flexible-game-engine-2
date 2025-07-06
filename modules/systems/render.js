@@ -20,6 +20,7 @@ export default class RenderEngine {
         this.eventBus = context.eventBus;
         this.entityManager = this.engine.systems.entityManager;
         this.assetManager = this.engine.systems.assetManager;
+        this.camera = this.engine.systems.camera; // Get a reference to the camera
 
         // Subscribe to engine events
         this.eventBus.on('engine:pause', this.handlePause.bind(this));
@@ -98,7 +99,17 @@ export default class RenderEngine {
     update(delta, engine) {
         this.clear();
         
+        // Apply camera transformations before drawing anything
+        if (this.camera) {
+            this.camera.applyTransform(this.ctx);
+        }
+
         this.drawEntities();
+
+        // Restore the context to its original state after drawing the world
+        if (this.camera) {
+            this.camera.restoreTransform(this.ctx);
+        }
 
         // The stats overlay is hidden, but we'll keep the logic commented out for potential future debug use.
         // if (this.statsOverlay && engine) {
